@@ -2,7 +2,7 @@
 
 ## Topics
 
-- [01 — Prompt Templates](./01_prompt/README.md)
+- [01 — Prompt Templates](./topics/01_prompt/README.md)
 
 ## Virtual environment
 
@@ -32,5 +32,5 @@ Keep `.env` private; it is excluded from Git. Run the shared caller or a topic e
 
 ```bash
 python llm_call.py "Explain prompt templates in one sentence."
-python 01_prompt/prompt_templates_exercise.py
+python topics/01_prompt/prompt_templates_exercise.py
 ```

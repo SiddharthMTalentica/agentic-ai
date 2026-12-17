@@ -36,7 +36,7 @@ ReAct is another technique mentioned for a later course topic; it is not part of
 Run it from the project root after activating `.venv`:
 
 ```bash
-python 01_prompt/prompt_templates_exercise.py
+python topics/01_prompt/prompt_templates_exercise.py
 ```
 
 The exercise uses `MODEL_PROVIDER` and `MODEL_NAME` from the project `.env` file. Ollama must be running locally, or set the appropriate hosted provider and API key in `.env`.
