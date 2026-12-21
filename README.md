@@ -3,6 +3,7 @@
 ## Topics
 
 - [01 — Prompt Templates](./topics/01_prompt/README.md)
+- [02 — Agent Fundamentals](./topics/02_agent_fundamentals/README.md)
 
 ## Virtual environment
 
