@@ -4,6 +4,7 @@
 
 - [01 — Prompt Templates](./topics/01_prompt/README.md)
 - [02 — Agent Fundamentals](./topics/02_agent_fundamentals/README.md)
+- [03 — Output Parsers](./topics/03_output_parsers/README.md)
 
 ## Virtual environment
 
@@ -19,7 +20,7 @@ This environment uses Python 3.9.6; the Google SDK warns that Python 3.9 is end-
 
 ## Shared LLM caller
 
-[`llm_call.py`](./llm_call.py) is a reusable LangChain model call for course topics. It reads the default provider, model name, temperature, and API keys from `.env`.
+[`llm_call.py`](./llm_call.py) provides `build_chat_model` for configured LangChain model instances and `call_llm` for text-only calls. Both use the provider, model, temperature, and API keys from `.env`.
 
 If `.env` does not exist yet, copy the example and set the provider and model:
 

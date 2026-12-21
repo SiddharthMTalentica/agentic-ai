@@ -8,21 +8,20 @@ from typing import Optional
 
 from dotenv import load_dotenv
 from langchain.chat_models import init_chat_model
+from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import BaseMessage, HumanMessage, SystemMessage
 
 load_dotenv(Path(__file__).with_name(".env"))
 
 
-def call_llm(
-    messages: Sequence[BaseMessage],
+def build_chat_model(
     provider: Optional[str] = None,
     model_name: Optional[str] = None,
     temperature: Optional[float] = None,
-) -> str:
-    """Call the configured chat model and return its text response."""
+) -> BaseChatModel:
+    """Create the configured chat model for text or structured-output calls."""
     provider = provider or os.getenv("MODEL_PROVIDER")
     model_name = model_name or os.getenv("MODEL_NAME")
-
     if not provider or not model_name:
         raise ValueError("Set MODEL_PROVIDER and MODEL_NAME in the .env file.")
 
@@ -36,11 +35,21 @@ def call_llm(
             "http://localhost:11434",
         )
 
-    chat_model = init_chat_model(
+    return init_chat_model(
         model_name,
         model_provider=provider,
         **model_options,
     )
+
+
+def call_llm(
+    messages: Sequence[BaseMessage],
+    provider: Optional[str] = None,
+    model_name: Optional[str] = None,
+    temperature: Optional[float] = None,
+) -> str:
+    """Call the configured model and return its text response."""
+    chat_model = build_chat_model(provider, model_name, temperature)
     response = chat_model.invoke(list(messages))
 
     if not isinstance(response.content, str):
