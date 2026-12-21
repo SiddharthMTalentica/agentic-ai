@@ -8,15 +8,14 @@
 
 ## Virtual environment
 
-Create and activate the project environment, then install dependencies:
+Use Python 3.12 or newer. Create and activate the project environment with
+[`uv`](https://docs.astral.sh/uv/), then install dependencies:
 
 ```bash
-python3 -m venv .venv
+uv venv --python 3.12 --seed .venv
 source .venv/bin/activate
-python -m pip install -r requirements.txt
+uv pip install --python .venv/bin/python -r requirements.txt
 ```
-
-This environment uses Python 3.9.6; the Google SDK warns that Python 3.9 is end-of-life. Use Python 3.11+ for a fresh environment when available.
 
 ## Shared LLM caller
 

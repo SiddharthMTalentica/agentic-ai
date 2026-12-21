@@ -1,5 +1,4 @@
 langchain>=1.7.1
-langchain-classic>=1.1.0
 langchain-core>=1.9.6
 langchain-openai>=1.8.11
 langchain-google-genai>=4.6.0

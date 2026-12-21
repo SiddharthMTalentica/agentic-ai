@@ -12,6 +12,7 @@ import argparse
 import json
 import os
 import sys
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Optional
 
@@ -20,10 +21,19 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from dotenv import load_dotenv
-from langchain_classic.agents import AgentExecutor, create_tool_calling_agent
+from langchain.agents import create_agent
+from langchain.agents.middleware import (
+    ModelCallLimitMiddleware,
+    ToolCallLimitMiddleware,
+)
 from langchain.chat_models import init_chat_model
-from langchain_core.messages import HumanMessage, SystemMessage
-from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
+from langchain_core.messages import (
+    AIMessage,
+    BaseMessage,
+    HumanMessage,
+    SystemMessage,
+    ToolMessage,
+)
 from langchain_core.tools import tool
 
 load_dotenv(PROJECT_ROOT / ".env")
@@ -193,25 +203,20 @@ def run_workflow(
     ]
 
 
-def create_agent_executor(
+def build_tool_agent(
     provider: Optional[str] = None,
     model_name: Optional[str] = None,
-) -> AgentExecutor:
+):
     """Create an agent that chooses which sample data tools to call."""
     tools = [lookup_order, get_return_policy]
-    prompt = ChatPromptTemplate.from_messages(
-        [
-            ("system", AGENT_SYSTEM_PROMPT),
-            ("human", "{input}"),
-            MessagesPlaceholder(variable_name="agent_scratchpad"),
-        ]
-    )
-    agent = create_tool_calling_agent(build_llm(provider, model_name), tools, prompt)
-    return AgentExecutor(
-        agent=agent,
+    return create_agent(
+        model=build_llm(provider, model_name),
         tools=tools,
-        max_iterations=5,
-        return_intermediate_steps=True,
+        system_prompt=AGENT_SYSTEM_PROMPT,
+        middleware=[
+            ModelCallLimitMiddleware(run_limit=6, exit_behavior="end"),
+            ToolCallLimitMiddleware(run_limit=5, exit_behavior="end"),
+        ],
     )
 
 
@@ -221,12 +226,26 @@ def print_workflow_trace(steps: list[tuple[str, str]]) -> None:
         print(f"  tool {tool_name}: {result}")
 
 
-def print_agent_trace(query: str, result: dict[str, object]) -> None:
+def print_agent_trace(query: str, messages: Sequence[BaseMessage]) -> None:
     print(f"  user: {query}")
-    for action, observation in result["intermediate_steps"]:
-        print(f"  agent calls {action.tool}({action.tool_input})")
-        print(f"  tool result: {observation}")
-    print(f"  final answer: {result['output']}")
+    for message in messages:
+        if isinstance(message, AIMessage):
+            for tool_call in message.tool_calls:
+                print(f"  agent calls {tool_call['name']}({tool_call['args']})")
+        elif isinstance(message, ToolMessage):
+            print(f"  tool result: {message.content}")
+
+    final_message = next(
+        (
+            message
+            for message in reversed(messages)
+            if isinstance(message, AIMessage) and not message.tool_calls
+        ),
+        None,
+    )
+    if final_message is None or not isinstance(final_message.content, str):
+        raise RuntimeError("The agent did not return a text response.")
+    print(f"  final answer: {final_message.content}")
 
 
 def main() -> None:
@@ -264,9 +283,11 @@ def main() -> None:
             print(f"LLM answer: {answer}")
         else:
             print("Approach: the LLM chooses relevant tools and uses their results.")
-            executor = create_agent_executor(args.provider, args.model)
-            result = executor.invoke({"input": args.query})
-            print_agent_trace(args.query, result)
+            agent = build_tool_agent(args.provider, args.model)
+            result = agent.invoke(
+                {"messages": [HumanMessage(content=args.query)]}
+            )
+            print_agent_trace(args.query, result["messages"])
 
     print("\nCOMPARISON")
     print("Prompt   : context supplied -> one LLM response; no tool selection.")

@@ -11,24 +11,23 @@ The parser and structured-output examples use the configured model.
 """
 
 import argparse
-import inspect
 import json
 import os
 import sys
 from pathlib import Path
-from typing import Literal, get_args, get_origin, get_type_hints
+from typing import Literal
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from langchain_core.language_models import BaseChatModel
-from langchain_core.messages import AIMessage
 from langchain_core.output_parsers import JsonOutputParser, PydanticOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 from pydantic import BaseModel, Field, ValidationError
 
 from llm_call import build_chat_model
+
 
 class TrailGuide(BaseModel):
     trail_name: str = Field(description="Trail name.")
@@ -157,8 +156,8 @@ def structured_json_schema_demo(model: BaseChatModel) -> None:
     print("JSON Schema structured output:", result)
 
 
-def strategy_compat_demo(model: BaseChatModel) -> None:
-    """Compare native JSON and function-calling output in LangChain 0.3."""
+def strategy_comparison_demo(model: BaseChatModel) -> None:
+    """Compare provider-native JSON Schema with function-call output."""
     ticket = (
         "A password-reset email is not arriving; billing is unaffected. "
         "Classify this as account, mark it urgent because a payment is due "
@@ -167,16 +166,19 @@ def strategy_compat_demo(model: BaseChatModel) -> None:
     print("\nSame ticket and schema; only the output method changes:")
 
     provider_result = model.with_structured_output(
-        SupportDecision, method='json_schema', include_raw=True,
+        SupportDecision, method="json_schema", include_raw=True
     ).invoke(ticket)
 
     if provider_result["parsing_error"] is not None:
         raise provider_result["parsing_error"]
-    print("Provider raw tool calls:", provider_result["raw"].tool_calls)
-    print( "Provider parsed result:", SupportDecision.model_validate(provider_result["parsed"]), )
+    # print("JSON Schema raw content:", provider_result["raw"].content)
+    print(
+        "JSON Schema parsed result:",
+        SupportDecision.model_validate(provider_result["parsed"]),
+    )
 
     tool_result = model.with_structured_output(
-        SupportDecision, method="function_calling", include_raw=True,
+        SupportDecision, method="function_calling", include_raw=True
     ).invoke(ticket)
 
     if tool_result["parsing_error"] is not None:
@@ -198,7 +200,7 @@ def main() -> None:
     structured_pydantic_demo(model)
     structured_json_schema_demo(model)
     validation_demo()
-    strategy_compat_demo(model)
+    strategy_comparison_demo(model)
 
 
 if __name__ == "__main__":
