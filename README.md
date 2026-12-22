@@ -5,6 +5,7 @@
 - [01 — Prompt Templates](./topics/01_prompt/README.md)
 - [02 — Agent Fundamentals](./topics/02_agent_fundamentals/README.md)
 - [03 — Output Parsers](./topics/03_output_parsers/README.md)
+- [04 — Agents and Tools](./topics/04_agents_and_tools/README.md)
 
 ## Virtual environment
 
