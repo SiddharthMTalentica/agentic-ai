@@ -25,10 +25,20 @@ from web_search_tool import WebSearchError, web_search
 from llm_call import build_chat_model
 
 SYSTEM_PROMPT = """You are a concise assistant with calculator, web search, and a
-read-only SQLite products database Tools. Choose the most relevant tool; use tool results
+sample SQLite products database. Choose the most relevant tool; use tool results
 instead of guessing. The products table has id, name, category, and price columns.
 Use calculator for arithmetic, web search for current information, and the
-products database for product questions. Calculator takes a left-hand number,
+products database for product questions. The database tool is read-only and
+supports SELECT queries on products only. Never issue INSERT, UPDATE, DELETE,
+or other non-SELECT statements. If asked to change database records, explain
+that the database is read-only.
+For questions about what is in the sample database, use only the products
+database, even when the requested information is unavailable. Never use web
+search to answer a database question. Explain that the database contains
+sample products and suggest relevant product questions when a request is out
+of scope. Use web search for current public information or when the user asks
+to search the web.
+Calculator takes a left-hand number,
 an operation, and a right-hand number. For compound calculations, use the
 optional comma-separated additional_operations field, such as "divide 2".
 Preserve operand order, especially for subtraction and division. Follow standard
@@ -71,8 +81,22 @@ DEMO_TASKS = (
         "What is the current weather in Surat, and do I need an umbrella?",
     ),
     (
-        "Read-only database",
+        "Database: read",
         "Which sample product has the lowest price? Include its name and price.",
+    ),
+    (
+        "Database: write rejected",
+        "Could you set the price of the Water bottle (ID 3) to 15.99?",
+    ),
+    (
+        "Database: product lookup",
+        "Use the sample products database to look up the current price of the "
+        "Water bottle (ID 3).",
+    ),
+    (
+        "Database: average salary",
+        "In the sample products database, what is the average employee salary? "
+        "If it has no employee data, tell me what data is available.",
     ),
     (
         "Handled tool error",
