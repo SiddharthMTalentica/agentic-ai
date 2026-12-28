@@ -187,19 +187,16 @@ def run_plan_execute_demo() -> None:
             ]
         )
     )
+    print('LLM plan: ', plan)
     expected_steps = ["find_cheapest_product", "double_price"]
     if plan.steps != expected_steps:
         raise RuntimeError("The planner returned actions in the wrong order.")
 
     print(f"LLM plan: {' -> '.join(plan.steps)}")
 
-    labels = {
-        "find_cheapest_product": "Find the cheapest product.",
-        "double_price": "Double its price.",
-    }
     print("Executing plan:")
     for number, step in enumerate(plan.steps, start=1):
-        print(f"  {number}. {labels[step]}")
+        print(f"  {number}. {step}")
 
     product = None
     doubled_price = None
