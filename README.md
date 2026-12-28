@@ -7,6 +7,7 @@
 - [03 — Output Parsers](./topics/03_output_parsers/README.md)
 - [04 — Agents and Tools](./topics/04_agents_and_tools/README.md)
 - [05 — Advanced Agents and Tools](./topics/05_advanced_agents_and_tools/README.md)
+- [06 — LCEL](./topics/06_lcel/README.md)
 
 ## Virtual environment
 
