@@ -6,6 +6,7 @@
 - [02 — Agent Fundamentals](./topics/02_agent_fundamentals/README.md)
 - [03 — Output Parsers](./topics/03_output_parsers/README.md)
 - [04 — Agents and Tools](./topics/04_agents_and_tools/README.md)
+- [05 — Advanced Agents and Tools](./topics/05_advanced_agents_and_tools/README.md)
 
 ## Virtual environment
 
@@ -22,13 +23,20 @@ uv pip install --python .venv/bin/python -r requirements.txt
 
 [`llm_call.py`](./llm_call.py) provides `build_chat_model` for configured LangChain model instances and `call_llm` for text-only calls. Both use the provider, model, temperature, and API keys from `.env`.
 
+The project `.env` takes precedence over inherited shell variables, preventing
+stale terminal settings from selecting a different provider. Topic CLI flags
+such as `--provider` and `--model` can still override it.
+
 If `.env` does not exist yet, copy the example and set the provider and model:
 
 ```bash
 cp .env.example .env
 ```
 
-For Ollama, use `MODEL_PROVIDER=ollama` and `MODEL_NAME=llama3.2`. For OpenAI, use `MODEL_PROVIDER=openai`, set `OPENAI_API_KEY`, and choose a model such as `gpt-4o-mini`. For Gemini, use `MODEL_PROVIDER=google_genai`, set `GOOGLE_API_KEY`, and choose a model such as `gemini-2.5-flash`.
+For Groq, use `MODEL_PROVIDER=groq`, set `GROQ_API_KEY`, and choose a supported model such as `openai/gpt-oss-20b`. Ollama uses `MODEL_PROVIDER=ollama` and `MODEL_NAME=llama3.2`. OpenAI uses `MODEL_PROVIDER=openai` and `OPENAI_API_KEY`; Gemini uses `MODEL_PROVIDER=google_genai` and `GOOGLE_API_KEY`.
+
+The Topic 05 model-recovery demo also uses `FALLBACK_MODEL_PROVIDER` and
+`FALLBACK_MODEL` to configure its backup model independently of the primary.
 
 Keep `.env` private; it is excluded from Git. Run the shared caller or a topic exercise after activating `.venv`:
 

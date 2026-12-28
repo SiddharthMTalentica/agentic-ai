@@ -11,7 +11,7 @@ from langchain.chat_models import init_chat_model
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import BaseMessage, HumanMessage, SystemMessage
 
-load_dotenv(Path(__file__).with_name(".env"))
+load_dotenv(Path(__file__).with_name(".env"), override=True)
 
 
 def build_chat_model(
@@ -34,6 +34,11 @@ def build_chat_model(
             "OLLAMA_BASE_URL",
             "http://localhost:11434",
         )
+    elif provider == "groq":
+        api_key = os.getenv("GROQ_API_KEY")
+        if not api_key:
+            raise ValueError("Set GROQ_API_KEY in the .env file.")
+        model_options["api_key"] = api_key
 
     return init_chat_model(
         model_name,
