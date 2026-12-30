@@ -4,3 +4,4 @@ __pycache__/
 *.py[cod]
 .vscode/
 AI_Agentic_Training_Tracker.xlsx
+topics/07_langgraph/chat_assistant_memory.sqlite*
