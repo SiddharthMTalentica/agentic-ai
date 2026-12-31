@@ -9,6 +9,7 @@
 - [05 — Advanced Agents and Tools](./topics/05_advanced_agents_and_tools/README.md)
 - [06 — LCEL](./topics/06_lcel/README.md)
 - [07 — LangGraph](./topics/07_langgraph/README.md)
+- [08 — Multi-Agent Systems](./topics/08_multi_agent/README.md)
 
 The graph for topic 07 is drawn in
 [its overview](./topics/07_langgraph/overview.md).
