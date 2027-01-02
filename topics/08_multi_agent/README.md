@@ -74,6 +74,21 @@ into a separate agent. A normal tool is cheaper, faster, and easier to test.
 Use a single agent instead of a multi-agent workflow when one prompt and a few
 tools can complete the task reliably.
 
+## Key questions
+
+- **Supervisor vs. handoff:** A supervisor retains control and delegates work
+  (for example, a research coordinator asks a researcher for findings, then
+  combines the result). With a handoff, the active agent changes (for example,
+  a support agent transfers a billing issue to a billing specialist who
+  continues with the user).
+- **Why isolate context?** Give each agent only task-relevant information to
+  reduce noise and token use, and limit irrelevant details or unsupported
+  assumptions affecting its response.
+- **Agent as a tool or subagent?** Expose an agent as a tool when a supervisor
+  needs a focused capability and a result. Use a subagent when the worker needs
+  its own multi-step reasoning, tools, or specialized context. Use an ordinary
+  tool for simple deterministic operations.
+
 ## Design note
 
 See [design_note.md](./design_note.md) for the assignment summary and architecture
